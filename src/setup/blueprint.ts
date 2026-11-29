@@ -98,6 +98,17 @@ export function planBlueprint(value: unknown): BlueprintPlan {
     pipelines: {
       create: { operation: "create pipeline stages", support: "available" },
     },
+    taxonomies: {
+      terms: { operation: "create taxonomy terms", support: "available" },
+      assign: {
+        operation: "assign taxonomies to content types",
+        support: "available",
+      },
+      stories: {
+        operation: "assign taxonomy terms to stories",
+        support: "available",
+      },
+    },
     components: {
       fields: { operation: "add component fields", support: "available" },
     },
@@ -284,6 +295,6 @@ export function planBlueprint(value: unknown): BlueprintPlan {
         (item) => item.support === "not-implemented",
       ).length,
     },
-    note: "Capability inventory only: no Storyblok state was read or changed. Blueprint execution supports space settings, apps, components, assets, stories, workflows, tags, releases, pipelines and experiments.",
+    note: "Capability inventory only: no Storyblok state was read or changed. Blueprint execution supports space settings, apps, components, assets, stories, workflows, tags, taxonomies, releases, pipelines and experiments.",
   };
 }

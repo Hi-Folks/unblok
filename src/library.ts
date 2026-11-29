@@ -239,3 +239,31 @@ export type {
   StoryWorkflowReport as WorkflowAssignmentReport,
   StoryWorkflowResult as WorkflowAssignmentResult,
 } from "./actions/stories/assign-workflow-by-slug.ts";
+export {
+  listTaxonomies,
+  getTaxonomy,
+  ensureTaxonomyTerm,
+  assignComponentTaxonomy,
+  updateStoryTaxonomyTerms,
+} from "./actions/taxonomies/taxonomies.ts";
+export type {
+  TaxonomyLookupGateway,
+  EnsureTaxonomyTermGateway,
+  ComponentTaxonomyGateway,
+  StoryTaxonomyGateway,
+  ListTaxonomiesInput,
+  GetTaxonomyInput,
+  EnsureTaxonomyTermInput,
+  EnsureTaxonomyTermResult,
+  AssignComponentTaxonomyInput,
+  AssignComponentTaxonomyResult,
+  StoryTaxonomyMode,
+  UpdateStoryTaxonomyInput,
+  UpdateStoryTaxonomyResult,
+} from "./actions/taxonomies/taxonomies.ts";
+export type {
+  StoryblokTaxonomyTerm,
+  StoryblokTaxonomyAssignment,
+  StoryblokAssignedTaxonomyTerm,
+  TaxonomyAssignmentSettings,
+} from "./storyblok/gateway.ts";

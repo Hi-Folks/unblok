@@ -2,6 +2,7 @@ import type { Command } from "../../cli/command.ts";
 import { dispatch } from "../../cli/dispatch.ts";
 import { storyWorkflowCommand } from "./workflow.ts";
 import { storyTagsCommand } from "./tags.ts";
+import { storyTaxonomyCommand } from "./taxonomy.ts";
 import { storyGetCommand, storyBlockUpdateCommand } from "./content.ts";
 import { storyPublishCommand } from "./publish.ts";
 import { storyCreateCommand } from "./create.ts";
@@ -48,6 +49,7 @@ export const storyCommand: Command = {
         storyPublishCommand,
         storyWorkflowCommand,
         storyTagsCommand,
+        storyTaxonomyCommand,
       ],
       args,
       context,

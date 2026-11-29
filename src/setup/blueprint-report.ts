@@ -63,6 +63,9 @@ const unchangedReasons: Record<string, string> = {
   "assign-unstaged": "No unstaged stories require assignment.",
   "ensure-workflow-stage": "Workflow stage already exists.",
   "assign-tags": "Story already has the requested tags.",
+  "ensure-taxonomy-term": "Taxonomy term already exists; it was not modified.",
+  "assign-component-taxonomy": "Content type assignment already matches.",
+  "assign-story-taxonomy": "Story already has the requested taxonomy terms.",
 };
 
 export function finishBlueprintReport(

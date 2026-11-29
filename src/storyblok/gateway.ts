@@ -14,11 +14,15 @@ import {
 import { getRegion } from "@storyblok/region-helper";
 import { CliError } from "../errors.ts";
 import {
+  createTaxonomyMethods,
+  type TaxonomyGatewayMethods,
+} from "./gateway-taxonomies.ts";
+import {
   type StoryFieldFilter,
   validateStoryFieldFilters,
 } from "./story-field-filters.ts";
 
-export interface StoryblokGateway {
+export interface StoryblokGateway extends TaxonomyGatewayMethods {
   listStoryVersions(
     spaceId: number,
     storyId: number,
@@ -384,6 +388,7 @@ export const createStoryblokGateway = (
   };
 
   return {
+    ...createTaxonomyMethods(clientForSpace),
     async getPipelineBranch(spaceId, branchId) {
       const response = await clientForSpace(spaceId).get<{
         branch: StoryblokPipelineBranch;
@@ -1256,3 +1261,11 @@ export const createStoryblokGateway = (
     },
   };
 };
+
+export type {
+  StoryblokAssignedTaxonomyTerm,
+  StoryblokTaxonomyAssignment,
+  StoryblokTaxonomyTerm,
+  TaxonomyAssignmentSettings,
+  TaxonomyTermCreate,
+} from "./gateway-taxonomies.ts";

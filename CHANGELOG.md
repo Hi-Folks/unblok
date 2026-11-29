@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 - 2026-11-29
+
+### Added
+
+- Add `unblok taxonomy list`, `get`, `create` and `assign` to inspect taxonomies, create term paths and assign taxonomies to content types (preview API).
+- Add `unblok story taxonomy set`, `add` and `remove` to manage the taxonomy terms selected on a story.
+- Export taxonomy actions from the JavaScript library.
+- Add a `taxonomies` setup blueprint section for terms, content type assignments and story terms.
+- Add a taxonomy step to the customer demo blueprint. Assigning taxonomies to content types requires a Management API scoped token with full access.
+
 ## 0.6.2 - 2026-11-15
 
 ### Added

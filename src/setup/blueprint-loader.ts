@@ -29,6 +29,9 @@ const operationLists = new Set([
   "releases.create",
   "releases.publish",
   "pipelines.create",
+  "taxonomies.terms",
+  "taxonomies.assign",
+  "taxonomies.stories",
 ]);
 
 function merge(base: Mapping, overlay: Mapping, prefix = ""): Mapping {

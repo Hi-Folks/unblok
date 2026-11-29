@@ -40,6 +40,7 @@ function formatProgress(progress: BlueprintProgress): string {
     "workflow-settings": "Configuring workflows",
     workflow: "Assigning workflow stages",
     tags: "Assigning tags",
+    taxonomies: "Configuring taxonomies",
     experiments: "Configuring experiments",
     releases: "Configuring releases",
     "publish-releases": "Publishing releases",

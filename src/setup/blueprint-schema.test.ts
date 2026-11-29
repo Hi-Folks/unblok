@@ -186,6 +186,7 @@ describe("blueprint editor schema", () => {
       "stories",
       "workflow",
       "tags",
+      "taxonomies",
     ]);
     const walk = (value: unknown): void => {
       if (!value || typeof value !== "object") return;
@@ -223,6 +224,7 @@ describe("blueprint editor schema", () => {
       "setup-pipeline",
       "setup-stories",
       "setup-story-in-folder",
+      "setup-taxonomies",
       "setup-workflow",
     ]) {
       const path = `examples/features/${name}.yaml`;
@@ -370,7 +372,7 @@ describe("blueprint editor schema", () => {
         }),
       ).map((file) => `examples/customer-demo/steps/${file}`),
     ];
-    expect(files).toHaveLength(13);
+    expect(files).toHaveLength(14);
     for (const path of files)
       expect(validate(await loadDocument(path, "Setup"))).toBe(true);
     const awaited = await loadBlueprint("examples/customer-demo/setup.yaml");

@@ -419,6 +419,7 @@ The bundled examples reference the local [JSON Schema](../space-setup.schema.jso
 | `stories.ensure_folders`, `stories.organize_root`, `stories.create`, `stories.translated_slugs`, `stories.update_blocks` | Ensure folders, move root content into a folder, create stories, reconcile translated slugs, and update selected blocks by story slug. | [Country folders](../examples/features/setup-country-folders.yaml), [Nested story](../examples/features/setup-story-in-folder.yaml), [Stories](../examples/features/setup-stories.yaml) |
 | `workflow`                                                                                                               | Assign unstaged stories and exact story slugs to stages.                                                                               | [Workflow](../examples/features/setup-workflow.yaml)                                                                                                                                    |
 | `tags`                                                                                                                   | Add tags to stories selected by exact full slug.                                                                                       | [Apps and tags](../examples/features/setup-apps-tags.yaml)                                                                                                                              |
+| `taxonomies.terms`, `taxonomies.assign`, `taxonomies.stories`                                                            | Create term paths, assign taxonomies to content types, and add or replace story terms. Preview API; see [Taxonomies](#taxonomies).     | [Taxonomies](../examples/features/setup-taxonomies.yaml)                                                                                                                                |
 
 These are YAML setup operations, not all standalone commands: in particular, space AI configuration is currently available through the setup runner. Unsupported fields are rejected before changes.
 
@@ -434,7 +435,7 @@ bun run start space setup apply --config examples/customer-demo/steps/05-assets.
 
 Run files 03–08 with `--space-id` in order; the story, workflow, and tag steps depend on earlier steps and the source space's content. The modular blueprint also includes [space AI settings](../examples/customer-demo/steps/09-space-ai.yaml), AI Translations, the [experiment setup](../examples/features/setup-experiment.yaml), the [release setup](../examples/features/setup-releases.yaml), and the [Pipeline setup](../examples/features/setup-pipeline.yaml). Review the disclaimer IDs and terms before applying. The combined setup publishes the experiment variant, starts the experiment, pushes simulated results, creates a release scheduled seven days after creation, and creates a `Go Live` Pipeline stage without an explicit source. Verify Pipeline availability, its source and the scheduled time in Storyblok. To run it, use `--config examples/customer-demo/setup.yaml` and provide the same input overrides. The runner always executes resource operations in dependency order, regardless of the order of sections in YAML.
 
-`extends` accepts one path or an array of paths, relative to the file declaring it. Included files are merged in order and then the including file is merged. Objects merge recursively, later scalar values and configuration lists replace earlier ones, and operation lists (apps, component fields, assets, stories, workflow assignments, and tags) are appended. A file shared through multiple paths is included once; cycles are rejected. Inputs are merged before substitution, so `--input` overrides work across files. Include paths are literal, not input expressions. Local asset source paths are relative to the file declaring them; use relative input values when interpolating paths in included fragments.
+`extends` accepts one path or an array of paths, relative to the file declaring it. Included files are merged in order and then the including file is merged. Objects merge recursively, later scalar values and configuration lists replace earlier ones, and operation lists (apps, component fields, assets, stories, workflow assignments, tags, and taxonomy terms, assignments and story terms) are appended. A file shared through multiple paths is included once; cycles are rejected. Inputs are merged before substitution, so `--input` overrides work across files. Include paths are literal, not input expressions. Local asset source paths are relative to the file declaring them; use relative input values when interpolating paths in included fragments.
 
 ### Applying a blueprint
 
@@ -660,6 +661,54 @@ bun run start story tags assign --slug home --slug contact --tag Landing --tag M
 Repeat `--slug` and `--tag` (or `-t`) for multiple values. Existing tags are preserved and matching tags are skipped. Missing slugs stop the operation before writes. Assignment fetches stories again before updating; independent failures appear in the report and produce a non-zero exit code. `--json` emits a versioned report. The target defaults to `STORYBLOK_SPACE_ID`.
 
 The human assignment summary identifies updated and unchanged stories, explains failures, and shows the counts for each outcome.
+
+## Taxonomies
+
+Taxonomies group stories into multilevel categories. A taxonomy is a root taxonomy term; every term nested under it is part of that taxonomy. Commands accept a term ID or a path such as `products/laptops`. Each segment matches a technical name first, then a display name; an ambiguous match stops the command. Term IDs are large numbers and are always handled as strings.
+
+> Preview: the Management API taxonomy endpoints are not yet in the public documentation. These commands follow the preview documentation and have been tested against a live space.
+
+> Token: assigning a taxonomy to a content type (`taxonomy assign` and `taxonomies.assign` in blueprints) requires a Management API scoped token with full access. Storyblok rejects personal access tokens on those endpoints with HTTP 403 ("This endpoint does not support this token type"). Other taxonomy commands work with either token type.
+
+```bash
+unblok taxonomy list [--search <text>]
+unblok taxonomy get --ref products/laptops
+unblok taxonomy create --path "Products/Laptops/Gaming" --dry-run
+unblok taxonomy create --path "Products/Laptops/Gaming" --description "Gaming laptops" --yes
+unblok taxonomy assign --component article --term products --required --max-terms 3 --yes
+unblok story taxonomy add --slug blog/review --term products/laptops --yes
+unblok story taxonomy remove --slug blog/review --term products/laptops --yes
+unblok story taxonomy set --slug blog/review --term products/laptops/gaming --term topics/reviews --yes
+unblok story taxonomy set --slug blog/review --clear --yes
+```
+
+- `taxonomy get` prints the term and its nested terms as a tree.
+- `taxonomy create` creates every missing level of the path in order, using each segment as the display name; Storyblok generates the technical name. Existing terms are never modified, so repeat runs are skipped.
+- `taxonomy assign` assigns a taxonomy (root path) or a nested term to a content type block. When the assignment exists, only the settings you pass (`--required`/`--optional`, `--max-terms <n|none>`, `--validation-scope <taxonomy|any_term>`) are compared and updated. Nestable blocks are rejected before any write.
+- `story taxonomy add` and `remove` read the story's current terms and send the full selection, because Storyblok replaces the selection on every write. `set` replaces it directly. Terms must be assigned to the story's content type and stay within its `max_terms` limit; Storyblok rejects other selections.
+- Every write requires `--yes`; use `--dry-run` instead to preview the change. `--json` emits the structured result.
+
+The same operations are available in setup blueprints through the `taxonomies` section; see [the example](../examples/features/setup-taxonomies.yaml):
+
+```yaml
+taxonomies:
+  terms:
+    - path: Products/Laptops
+    - path: Products/Phones
+      description: Smartphones and accessories
+  assign:
+    - component: page
+      term: Products
+      max_terms: 3
+  stories:
+    - slugs: [home]
+      terms: [Products/Laptops]
+      replace: false # true replaces the story's selection
+```
+
+The runner creates terms and content type assignments after component fields, and assigns story terms after stories, workflows and tags. A failed term or assignment stops the setup; a failed story assignment is reported and the remaining stories continue. A story can appear in only one `taxonomies.stories` entry. Repeat runs skip existing terms, matching assignments and stories that already have the terms.
+
+Not yet supported: updating or deleting terms, translations, and assigning a taxonomy to another space. The preview documentation and the API client disagree on whether deleting a term is permanent, so deletion is left out until it is verified against a live space.
 
 ## App provisioning
 

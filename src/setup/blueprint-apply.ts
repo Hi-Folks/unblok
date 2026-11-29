@@ -37,6 +37,15 @@ import {
 } from "../actions/stories/ai-translate.ts";
 import { ensurePipelineBranch } from "../actions/pipelines/branches.ts";
 import {
+  assignComponentTaxonomy,
+  ensureTaxonomyTerm,
+  updateStoryTaxonomyTerms,
+} from "../actions/taxonomies/taxonomies.ts";
+import {
+  type BlueprintTaxonomies,
+  compileTaxonomies,
+} from "./blueprint-taxonomies.ts";
+import {
   compilePipelineBranches,
   type BlueprintPipelineBranch,
 } from "./blueprint-pipelines.ts";
@@ -121,6 +130,7 @@ export interface SupportedBlueprint {
   releases: BlueprintRelease[];
   releasePublications: string[];
   pipelines: BlueprintPipelineBranch[];
+  taxonomies: BlueprintTaxonomies;
   fields: DesiredComponentField[];
   assets: AssetDirectory[];
   remoteAssets: RemoteAsset[];
@@ -175,6 +185,7 @@ export function compileSupportedBlueprint(value: unknown): SupportedBlueprint {
         "stories",
         "workflow",
         "tags",
+        "taxonomies",
       ].includes(key),
   );
   if (unsupported.length)
@@ -312,6 +323,10 @@ export function compileSupportedBlueprint(value: unknown): SupportedBlueprint {
     value.pipelines === undefined
       ? []
       : compilePipelineBranches(value.pipelines);
+  const taxonomies =
+    value.taxonomies === undefined
+      ? { terms: [], assignments: [], stories: [] }
+      : compileTaxonomies(value.taxonomies);
   if (value.ai_translation !== undefined) {
     if (
       !isObject(value.ai_translation) ||
@@ -1379,6 +1394,7 @@ export function compileSupportedBlueprint(value: unknown): SupportedBlueprint {
       releases,
       releasePublications,
       pipelines,
+      taxonomies,
     }).includes("${{")
   )
     throw new CliError(
@@ -1424,6 +1440,7 @@ export function compileSupportedBlueprint(value: unknown): SupportedBlueprint {
     releases,
     releasePublications,
     pipelines,
+    taxonomies,
   };
 }
 
@@ -1439,6 +1456,7 @@ export interface BlueprintProgress {
     | "workflow-settings"
     | "workflow"
     | "tags"
+    | "taxonomies"
     | "experiments"
     | "releases"
     | "publish-releases"
@@ -1504,10 +1522,20 @@ export async function applySupportedBlueprint(
         key: item.workflow,
       })),
     ],
-    blueprint.fields.map((field) => ({
-      operation: "ensure-component-field",
-      key: `${field.component}.${field.field}`,
-    })),
+    [
+      ...blueprint.fields.map((field) => ({
+        operation: "ensure-component-field",
+        key: `${field.component}.${field.field}`,
+      })),
+      ...blueprint.taxonomies.terms.map((term) => ({
+        operation: "ensure-taxonomy-term",
+        key: term.path,
+      })),
+      ...blueprint.taxonomies.assignments.map((item) => ({
+        operation: "assign-component-taxonomy",
+        key: `${item.component} → ${item.term}`,
+      })),
+    ],
     preparedAssets.map((asset) => ({
       operation: "upload-asset",
       key: `${asset.folder}/${asset.name}`,
@@ -1582,9 +1610,14 @@ export async function applySupportedBlueprint(
         item.slugs.map((key) => ({ operation: "assign-workflow", key })),
       ),
     ],
-    blueprint.tags.flatMap((group) =>
-      group.slugs.map((key) => ({ operation: "assign-tags", key })),
-    ),
+    [
+      ...blueprint.tags.flatMap((group) =>
+        group.slugs.map((key) => ({ operation: "assign-tags", key })),
+      ),
+      ...blueprint.taxonomies.stories.flatMap((group) =>
+        group.slugs.map((key) => ({ operation: "assign-story-taxonomy", key })),
+      ),
+    ],
     blueprint.experiments
       ? [
           {
@@ -1829,6 +1862,51 @@ export async function applySupportedBlueprint(
         ...blueprintFailure(error),
       });
       return finish(3);
+    }
+  }
+  {
+    const { terms, assignments } = blueprint.taxonomies;
+    const total = terms.length + assignments.length;
+    const steps = [
+      ...terms.map((term) => ({
+        operation: "ensure-taxonomy-term",
+        key: term.path,
+        run: () =>
+          ensureTaxonomyTerm(gateway, {
+            spaceId,
+            path: term.path,
+            description: term.description,
+          }),
+      })),
+      ...assignments.map((item) => ({
+        operation: "assign-component-taxonomy",
+        key: `${item.component} → ${item.term}`,
+        run: () => assignComponentTaxonomy(gateway, { spaceId, ...item }),
+      })),
+    ];
+    for (const [index, step] of steps.entries()) {
+      onProgress?.({
+        stage: "taxonomies",
+        current: index + 1,
+        total,
+        item: step.key,
+      });
+      try {
+        const result = await step.run();
+        operations.push({
+          operation: step.operation,
+          key: step.key,
+          status: result.status,
+        });
+      } catch (error) {
+        operations.push({
+          operation: step.operation,
+          key: step.key,
+          status: "failed",
+          ...blueprintFailure(error),
+        });
+        return finish(3);
+      }
     }
   }
   try {
@@ -2293,6 +2371,35 @@ export async function applySupportedBlueprint(
         status: "failed",
         ...blueprintFailure(error),
       });
+    }
+  }
+  for (const [index, group] of blueprint.taxonomies.stories.entries()) {
+    onProgress?.({
+      stage: "taxonomies",
+      current: index + 1,
+      total: blueprint.taxonomies.stories.length,
+    });
+    for (const slug of group.slugs) {
+      try {
+        const result = await updateStoryTaxonomyTerms(gateway, {
+          spaceId,
+          slug,
+          terms: group.terms,
+          mode: group.replace ? "set" : "add",
+        });
+        operations.push({
+          operation: "assign-story-taxonomy",
+          key: slug,
+          status: result.status,
+        });
+      } catch (error) {
+        operations.push({
+          operation: "assign-story-taxonomy",
+          key: slug,
+          status: "failed",
+          ...blueprintFailure(error),
+        });
+      }
     }
   }
   if (blueprint.experiments) {

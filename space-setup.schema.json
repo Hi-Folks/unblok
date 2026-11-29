@@ -649,6 +649,72 @@
           "tags": { "$ref": "#/$defs/nonemptyStrings" }
         }
       }
+    },
+    "taxonomies": {
+      "type": "object",
+      "description": "Create taxonomy terms, assign taxonomies to content types, and select terms on stories. Terms are referenced by ID or by a path of technical or display names, such as 'products/laptops'.",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "terms": {
+          "type": "array",
+          "description": "Ensure every level of each path exists. Existing terms are not modified.",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path"],
+            "properties": {
+              "path": { "$ref": "#/$defs/nonempty" },
+              "description": {
+                "$ref": "#/$defs/nonempty",
+                "description": "Description for the last term when it is created."
+              }
+            }
+          }
+        },
+        "assign": {
+          "type": "array",
+          "description": "Assign a taxonomy or term to a content type block. Only declared settings are reconciled.",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["component", "term"],
+            "properties": {
+              "component": { "$ref": "#/$defs/nonempty" },
+              "term": { "$ref": "#/$defs/nonempty" },
+              "required": { "type": "boolean" },
+              "max_terms": {
+                "oneOf": [
+                  { "type": "integer", "minimum": 1 },
+                  { "type": "null" }
+                ],
+                "description": "Maximum terms per story; null clears the limit."
+              },
+              "validation_scope": { "enum": ["taxonomy", "any_term"] }
+            }
+          }
+        },
+        "stories": {
+          "type": "array",
+          "description": "Add taxonomy terms to stories by exact full slug, preserving their other terms unless replace is true.",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["slugs", "terms"],
+            "properties": {
+              "slugs": { "$ref": "#/$defs/nonemptyStrings" },
+              "terms": { "$ref": "#/$defs/nonemptyStrings" },
+              "replace": {
+                "type": "boolean",
+                "description": "Replace each story's selection with these terms."
+              }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {

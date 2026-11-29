@@ -124,6 +124,31 @@ function createHarness(gateway?: Partial<StoryblokGateway>) {
     updateLanguages: async (_spaceId, languages) => languages,
     updateComponent: async (_spaceId, componentId, component) =>
       ({ id: componentId, ...component }) as never,
+    listTaxonomies: async () => [],
+    getTaxonomyTerm: async (_space, id) => ({
+      id,
+      name: "term",
+      display_name: "Term",
+      description: null,
+      parent_id: null,
+      children: [],
+    }),
+    createTaxonomyTerm: async (_space, term) => ({
+      id: "1",
+      name: term.name ?? term.display_name,
+      display_name: term.display_name,
+      description: term.description ?? null,
+      parent_id: term.parent_id ?? null,
+    }),
+    listComponentTaxonomyTerms: async () => [],
+    assignComponentTaxonomyTerm: async () => {
+      throw new Error("Unexpected taxonomy assignment.");
+    },
+    updateComponentTaxonomyTerm: async () => {
+      throw new Error("Unexpected taxonomy assignment update.");
+    },
+    getStoryTaxonomyTerms: async () => [],
+    setStoryTaxonomyTerms: async () => [],
   };
 
   return {
@@ -4233,5 +4258,103 @@ describe("runCli", () => {
 
     expect(await runCli(["unknown"], harness.options)).toBe(2);
     expect(harness.stderr[0]).toContain("Unknown command 'unknown'");
+  });
+  test("manages taxonomies and story terms with confirmation", async () => {
+    const terms = [
+      {
+        id: "100",
+        name: "products",
+        display_name: "Products",
+        description: null,
+        parent_id: null as string | null,
+      },
+    ];
+    const storyWrites: string[][] = [];
+    const harness = createHarness({
+      listTaxonomies: async () => terms.filter((term) => !term.parent_id),
+      getTaxonomyTerm: async (_space, id) => ({
+        ...terms.find((term) => term.id === id)!,
+        children: terms
+          .filter((term) => term.parent_id === id)
+          .map((term) => ({ ...term, children: [] })),
+      }),
+      createTaxonomyTerm: async (_space, input) => {
+        const term = {
+          id: "101",
+          name: "laptops",
+          display_name: input.display_name,
+          description: null,
+          parent_id: input.parent_id ?? null,
+        };
+        terms.push(term);
+        return term;
+      },
+      findStoryBySlug: async () => ({ id: 9, full_slug: "home" }) as never,
+      getStoryTaxonomyTerms: async () => [],
+      setStoryTaxonomyTerms: async (_space, _story, ids) => {
+        storyWrites.push(ids);
+        return [];
+      },
+    });
+    const create = ["taxonomy", "create", "--path", "products/Laptops"];
+    expect(
+      await runCli([...create, "--space-id", "42", "--json"], harness.options),
+    ).toBe(2);
+    expect(terms).toHaveLength(1);
+    expect(
+      await runCli(
+        [...create, "--space-id", "42", "--yes", "--json"],
+        harness.options,
+      ),
+    ).toBe(0);
+    expect(harness.stdout.pop()).toMatchObject({
+      status: "created",
+      created: [{ id: "101", parent_id: "100" }],
+    });
+    expect(
+      await runCli(
+        ["taxonomy", "get", "--ref", "products", "--space-id", "42", "--json"],
+        harness.options,
+      ),
+    ).toBe(0);
+    expect(harness.stdout.pop()).toMatchObject({
+      id: "100",
+      children: [{ id: "101" }],
+    });
+    const story = [
+      "story",
+      "taxonomy",
+      "add",
+      "--slug",
+      "home",
+      "--term",
+      "products/laptops",
+      "--space-id",
+      "42",
+      "--json",
+    ];
+    expect(await runCli([...story, "--dry-run"], harness.options)).toBe(0);
+    expect(harness.stdout.pop()).toMatchObject({
+      status: "change",
+      added: ["101"],
+    });
+    expect(storyWrites).toEqual([]);
+    expect(await runCli([...story, "--yes"], harness.options)).toBe(0);
+    expect(storyWrites).toEqual([["101"]]);
+    expect(
+      await runCli(
+        [
+          "story",
+          "taxonomy",
+          "set",
+          "--slug",
+          "home",
+          "--space-id",
+          "42",
+          "--yes",
+        ],
+        harness.options,
+      ),
+    ).toBe(2);
   });
 });

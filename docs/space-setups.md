@@ -1,6 +1,6 @@
 # Repeatable space setups
 
-Describe a Storyblok space setup in version-controlled YAML, review it, and apply it to a new or existing space. A blueprint can combine reusable files, inputs, apps, component fields, assets, stories, workflows, tags, and releases. This makes a demo or customer setup easier to review and repeat than a sequence of manual UI changes.
+Describe a Storyblok space setup in version-controlled YAML, review it, and apply it to a new or existing space. A blueprint can combine reusable files, inputs, apps, component fields, assets, stories, workflows, tags, taxonomies, and releases. This makes a demo or customer setup easier to review and repeat than a sequence of manual UI changes.
 
 The [release example](../examples/features/setup-releases.yaml) installs the Releases app and creates a release scheduled seven days after creation. A rerun keeps the existing release and its schedule. The date is calculated in UTC and sent in Storyblok's timezone-free format; verify the resulting time in Storyblok before relying on it. [Release command details](commands.md#storyblok-content-releases).
 
@@ -20,7 +20,7 @@ bun run start space setup apply --config examples/customer-demo/steps/02-setting
 bun run start space setup apply --config examples/customer-demo/steps/03-apps.yaml --space-id YOUR_SPACE_ID --yes
 ```
 
-Continue with files 04–10 in order. File 05 uses a remote banner; override it with `--input 'asset_url=https://…/banner.png'` if needed. Step 09 configures [space AI](../examples/customer-demo/steps/09-space-ai.yaml), and step 10 accepts a disclaimer and installs AI Translations; review its ID and terms before applying it. The [customer demo guide](../examples/customer-demo/README.md) explains each step.
+Continue with files 04–12 in order. File 05 uses a remote banner; override it with `--input 'asset_url=https://…/banner.png'` if needed. Step 09 configures [space AI](../examples/customer-demo/steps/09-space-ai.yaml), and step 10 accepts a disclaimer and installs AI Translations; review its ID and terms before applying it. Step 12 creates taxonomies and assigns them to a content type, which requires a scoped token with full access; see [Taxonomies](commands.md#taxonomies). The [customer demo guide](../examples/customer-demo/README.md) explains each step.
 
 To upload local images instead of using the remote URL in file 05, use [the local asset example](../examples/customer-demo/alternatives/local-assets.yaml). The directory must contain the three filenames listed in that file; the banner is used by step 06:
 
@@ -33,7 +33,7 @@ This is an alternative to file 05 when running the steps individually. The modul
 
 ## Combine the steps
 
-The [modular blueprint](../examples/customer-demo/setup.yaml) uses `extends` to combine steps 01–11 with the experiment, release, and Pipeline recipes. It enables space AI, disables inheritance of organization AI configuration, accepts AI Translations and Experiments disclaimers, publishes a variant, starts an experiment, pushes simulated results, creates a release scheduled seven days from creation, and creates a `Go Live` Pipeline stage without an explicit source. Verify Pipeline availability and the stage source, as well as the scheduled time in Storyblok. Review both disclaimer IDs and terms and the [experiment configuration](../examples/features/setup-experiment.yaml) before applying. Inputs declared in fragments are available to the main blueprint:
+The [modular blueprint](../examples/customer-demo/setup.yaml) uses `extends` to combine steps 01–12 with the experiment, release, and Pipeline recipes. It enables space AI, disables inheritance of organization AI configuration, accepts AI Translations and Experiments disclaimers, publishes a variant, starts an experiment, pushes simulated results, creates a release scheduled seven days from creation, and creates a `Go Live` Pipeline stage without an explicit source. Verify Pipeline availability and the stage source, as well as the scheduled time in Storyblok. Review both disclaimer IDs and terms and the [experiment configuration](../examples/features/setup-experiment.yaml) before applying. Inputs declared in fragments are available to the main blueprint:
 
 ```bash
 bun run start space setup plan --config examples/customer-demo/setup.yaml \
@@ -64,6 +64,7 @@ On an existing space, behavior depends on the resource:
 | Assets                       | Reuse a same-named file in the target folder only if its content matches; differing content or ambiguous matches stop the step. |
 | Stories                      | Leave an existing story with the same full slug untouched; update declared translated slugs separately.                         |
 | Workflows and tags           | Skip matching assignments and add missing tags while preserving existing tags.                                                  |
+| Taxonomies                   | Create missing terms only; reconcile declared content type settings; add story terms unless `replace: true`.                    |
 
 These behaviors make many operations repeatable, but do not guarantee that two spaces become identical: source content, existing stories, external files, app availability, and API state can differ. Changes already made are not rolled back on a later failure. The report explains unchanged items, identifies failures, lists later operations that did not run, and summarizes completed, skipped, failed, and not-run counts. Fix the error and rerun with the same space ID; inputs and confirmation flags must be supplied again. `--json` includes the same reasons, `summary`, and recovery guidance. A failure returns a nonzero exit code.
 

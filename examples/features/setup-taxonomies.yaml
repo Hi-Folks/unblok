@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../space-setup.schema.json
+version: 1
+template:
+  name: Product taxonomy
+  description: Create a product taxonomy, assign it to the page content type, and categorize the home story.
+execution:
+  mode: reconcile
+taxonomies:
+  terms:
+    - path: Products/Laptops
+    - path: Products/Phones
+      description: Smartphones and accessories
+  assign:
+    - component: page
+      term: Products
+      required: false
+      max_terms: 3
+  stories:
+    - slugs:
+        - home
+      terms:
+        - Products/Laptops

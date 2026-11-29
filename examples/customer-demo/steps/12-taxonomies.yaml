@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../space-setup.schema.json
+version: 1
+taxonomies:
+  terms:
+    - path: Topics/Product
+      description: Product features and announcements
+    - path: Topics/Company
+      description: Company news and corporate pages
+    - path: Audience/Developers
+    - path: Audience/Marketers
+  assign:
+    # Uses the demo space content type; adapt it for other spaces.
+    - component: default-page
+      term: Topics
+      required: false
+      max_terms: 2
+    - component: default-page
+      term: Audience
+      required: false
+  stories:
+    - slugs: [home]
+      terms: [Topics/Product, Audience/Marketers]
+    - slugs: [auto-created]
+      terms: [Topics/Company, Audience/Developers]

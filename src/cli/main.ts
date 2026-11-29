@@ -11,6 +11,7 @@ import { pipelineCommand } from "../commands/pipeline/index.ts";
 import { skillCommand } from "../commands/skill/index.ts";
 import { dimensionsCommand } from "../commands/dimensions/index.ts";
 import { guideCommand } from "../commands/guide.ts";
+import { taxonomyCommand } from "../commands/taxonomy/index.ts";
 import {
   getStoryblokRequestsPerSecond,
   getStoryblokRegion,
@@ -46,6 +47,7 @@ const commands = [
   pipelineCommand,
   skillCommand,
   dimensionsCommand,
+  taxonomyCommand,
   guideCommand,
 ];
 

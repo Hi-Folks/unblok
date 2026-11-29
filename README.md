@@ -158,17 +158,17 @@ Ready to automate a setup? Follow [your first blueprint](docs/first-blueprint.md
 
 For an automated demo space setup with a confirmation after duplication, see [the demo setup guide](docs/demo-setup.md).
 
-| Guide                                                           | Use it for                                                                   |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| [Getting started](docs/getting-started.md)                      | Requirements, authentication, installation, and the first request.           |
-| [Your first blueprint](docs/first-blueprint.md)                 | Plan and apply a simple YAML setup to an existing space.                     |
-| [Demo experiment](docs/experiments.md)                          | Create and optionally activate an experiment with simulated results.         |
-| [Library API](docs/library.md)                                  | Use story, translation, component, workflow and tag actions from JavaScript. |
-| [Repeatable space setups](docs/space-setups.md)                 | Provisioning workflow, composition, and repeat-run behavior.                 |
-| [Command reference](docs/commands.md)                           | Command syntax, every parameter, examples, and output behavior.              |
-| [Setup blueprints](docs/commands.md#version-1-setup-blueprints) | YAML sections, examples, and repeatable setup behavior.                      |
-| [Project direction](docs/project-direction.md)                  | Configuration-as-Code goals, design principles, and staged roadmap.          |
-| [Command roadmap](docs/command-roadmap.md)                      | Resource operations planned as building blocks for space setups.             |
+| Guide                                                           | Use it for                                                                             |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [Getting started](docs/getting-started.md)                      | Requirements, authentication, installation, and the first request.                     |
+| [Your first blueprint](docs/first-blueprint.md)                 | Plan and apply a simple YAML setup to an existing space.                               |
+| [Demo experiment](docs/experiments.md)                          | Create and optionally activate an experiment with simulated results.                   |
+| [Library API](docs/library.md)                                  | Use story, translation, component, workflow, tag and taxonomy actions from JavaScript. |
+| [Repeatable space setups](docs/space-setups.md)                 | Provisioning workflow, composition, and repeat-run behavior.                           |
+| [Command reference](docs/commands.md)                           | Command syntax, every parameter, examples, and output behavior.                        |
+| [Setup blueprints](docs/commands.md#version-1-setup-blueprints) | YAML sections, examples, and repeatable setup behavior.                                |
+| [Project direction](docs/project-direction.md)                  | Configuration-as-Code goals, design principles, and staged roadmap.                    |
+| [Command roadmap](docs/command-roadmap.md)                      | Resource operations planned as building blocks for space setups.                       |
 
 ## Available commands
 
@@ -205,6 +205,7 @@ For an automated demo space setup with a confirmation after duplication, see [th
 - `story folder create` ensures a nested content folder path exists.
 - `release list`, `get`, `create` and `publish` manage Storyblok content releases.
 - `pipeline list`, `get` and `create` manage Storyblok Pipeline stages.
+- `taxonomy list`, `get`, `create` and `assign` inspect taxonomies, create term paths and assign taxonomies to content types; `story taxonomy set`, `add` and `remove` manage the terms on a story. See [Taxonomies](docs/commands.md#taxonomies).
 - `workflow list`, `workflow edit`, `workflow stage`, and `story workflow` inspect and configure workflows and assign stories.
 
 Run any command with `--help` for an inline summary:
@@ -215,7 +216,7 @@ unblok space plan --help
 
 ## Repeatable setups
 
-Define a space setup once in YAML, review it, and repeat it for another customer or environment. The `version: 1` blueprint format composes the same actions used by the CLI: duplicate a space, configure it, install apps, provision content, and assign workflows and tags.
+Define a space setup once in YAML, review it, and repeat it for another customer or environment. The `version: 1` blueprint format composes the same actions used by the CLI: duplicate a space, configure it, install apps, provision content, create and assign taxonomies, and assign workflows and tags.
 
 Start with the [customer demo guide](examples/customer-demo/README.md) to understand the process and reusable steps, or use the [modular blueprint](examples/customer-demo/setup.yaml) to combine them. The following command runs from a source checkout; planning is local and does not require a token.
 

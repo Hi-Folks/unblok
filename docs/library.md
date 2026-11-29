@@ -200,6 +200,49 @@ console.log(report.summary); // Inspect failed as well as updated and unchanged.
 
 Planning makes no changes. Assignment adds the requested tags and preserves existing tags; repeated inputs are deduplicated, and a repeat run skips stories that already have the tags. Missing stories stop the operation before any update. Individual update failures are returned in `report.operations` and counted in `report.summary.failed`, while other stories continue. The library uses the same action as CLI and YAML tag assignment. Custom gateways can implement the exported `StoryTagGateway` type.
 
+## Manage taxonomies
+
+Create a term path, assign the taxonomy to a content type, and add a term to a story:
+
+```ts
+import {
+  listTaxonomies,
+  getTaxonomy,
+  ensureTaxonomyTerm,
+  assignComponentTaxonomy,
+  updateStoryTaxonomyTerms,
+} from "unblok";
+
+const spaceId = 123456;
+const taxonomies = await listTaxonomies(gateway, { spaceId });
+const term = await ensureTaxonomyTerm(gateway, {
+  spaceId,
+  path: "Products/Laptops",
+});
+console.log(term.status, term.term?.id); // "created" or "unchanged"
+await assignComponentTaxonomy(gateway, {
+  spaceId,
+  component: "page",
+  term: "products",
+  maxTerms: 3,
+});
+const story = await updateStoryTaxonomyTerms(gateway, {
+  spaceId,
+  slug: "home",
+  terms: ["products/laptops"],
+  mode: "add", // or "set", "remove"
+});
+console.log(story.status, story.added, story.removed);
+const tree = await getTaxonomy(gateway, {
+  spaceId,
+  reference: "products",
+});
+```
+
+Terms are referenced by ID or by a path whose segments match a technical name first, then a display name. Term IDs are strings. `ensureTaxonomyTerm` creates missing levels and never modifies existing terms. `assignComponentTaxonomy` accepts only content types and compares only the settings you pass; `maxTerms: null` clears the limit. `updateStoryTaxonomyTerms` reads the current terms for `add` and `remove`, because Storyblok replaces the selection on every write. Pass `dryRun: true` to any of the three write actions to get the result without writing. Missing, ambiguous or invalid input rejects with `UnblokError` before any write. The CLI and YAML use the same actions.
+
+The taxonomy endpoints are not yet in the public Management API documentation; these actions follow the preview documentation and have not been verified against a live space.
+
 ## Ensure translated story slugs
 
 ```ts
