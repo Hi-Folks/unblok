@@ -20,7 +20,7 @@ bun run start space setup apply --config examples/customer-demo/steps/02-setting
 bun run start space setup apply --config examples/customer-demo/steps/03-apps.yaml --space-id YOUR_SPACE_ID --yes
 ```
 
-Continue with files 04–12 in order. File 05 uses a remote banner; override it with `--input 'asset_url=https://…/banner.png'` if needed. Step 09 configures [space AI](../examples/customer-demo/steps/09-space-ai.yaml), and step 10 accepts a disclaimer and installs AI Translations; review its ID and terms before applying it. Step 12 creates taxonomies and assigns them to a content type, which requires a scoped token with full access; see [Taxonomies](commands.md#taxonomies). The [customer demo guide](../examples/customer-demo/README.md) explains each step.
+Continue with files 04–12 in order. File 05 uses a remote banner; override it with `--input 'asset_url=https://…/banner.png'` if needed. Step 09 configures [space AI](../examples/customer-demo/steps/09-space-ai.yaml), and step 10 accepts a disclaimer and installs AI Translations; review its ID and terms before applying it. Step 12 creates taxonomies and assigns them to a content type, which requires a Management API token with full access, not a scoped access token; see [Taxonomies](commands.md#taxonomies). The [customer demo guide](../examples/customer-demo/README.md) explains each step.
 
 To upload local images instead of using the remote URL in file 05, use [the local asset example](../examples/customer-demo/alternatives/local-assets.yaml). The directory must contain the three filenames listed in that file; the banner is used by step 06:
 

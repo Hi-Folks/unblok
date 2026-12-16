@@ -668,7 +668,7 @@ Taxonomies group stories into multilevel categories. A taxonomy is a root taxono
 
 > Preview: the Management API taxonomy endpoints are not yet in the public documentation. These commands follow the preview documentation and have been tested against a live space.
 
-> Token: assigning a taxonomy to a content type (`taxonomy assign` and `taxonomies.assign` in blueprints) requires a Management API scoped token with full access. Storyblok rejects personal access tokens on those endpoints with HTTP 403 ("This endpoint does not support this token type"). Other taxonomy commands work with either token type.
+> Token: assigning a taxonomy to a content type (`taxonomy assign` and `taxonomies.assign` in blueprints) requires a Management API token with full access. Storyblok rejects scoped access tokens on those endpoints with HTTP 403 ("This endpoint does not support this token type"). Other taxonomy commands work with either token type.
 
 ```bash
 unblok taxonomy list [--search <text>]

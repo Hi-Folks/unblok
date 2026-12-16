@@ -8,7 +8,7 @@
 - Add `unblok story taxonomy set`, `add` and `remove` to manage the taxonomy terms selected on a story.
 - Export taxonomy actions from the JavaScript library.
 - Add a `taxonomies` setup blueprint section for terms, content type assignments and story terms.
-- Add a taxonomy step to the customer demo blueprint. Assigning taxonomies to content types requires a Management API scoped token with full access.
+- Add a taxonomy step to the customer demo blueprint. Assigning taxonomies to content types requires a Management API token with full access; scoped access tokens are rejected.
 
 ## 0.6.2 - 2026-11-15
 
